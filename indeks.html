@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal SMAN 1 Dramaga</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css');
+
+        :root {
+            --primary-color: #ff85a2;
+            --secondary-color: #fff0f3;
+            --background-color: #fceef2;
+            --text-color: #5c3b42;
+            --header-bg: #ff6b8d;
+            --header-text: #ffffff;
+            --border-color: #ffc2d1;
+            --hover-color: #ffe0e9;
+            --shadow-color: rgba(212, 120, 142, 0.15);
+            --bubble-shadow: 0 8px 25px var(--shadow-color);
+            --bubble-shadow-hover: 0 12px 30px rgba(212, 120, 142, 0.25);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            line-height: 1.6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Views Container --- */
+        .view {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            box-sizing: border-box;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        .view.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- Login View --- */
+        #login-view {
+            padding: 20px;
+        }
+        .login-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--bubble-shadow);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-container h2 {
+            color: var(--header-bg);
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+        .input-group { position: relative; margin-bottom: 20px; }
+        .input-group i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #ccc; }
+        .input-group input { width: 100%; padding: 15px 15px 15px 45px; border: 1px solid var(--border-color); border-radius: 12px; font-family: 'Poppins', sans-serif; font-size: 1rem; box-sizing: border-box; transition: all 0.3s; }
+        .input-group input:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 8px rgba(255, 133, 162, 0.3); }
+        #login-button { width: 100%; padding: 15px; border: none; border-radius: 12px; background: linear-gradient(45deg, var(--primary-color), var(--header-bg)); color: #fff; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        #login-button:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(255, 107, 141, 0.4); }
+        #login-error { color: #e74c3c; margin-top: 15px; font-size: 0.9rem; height: 1.2em; }
+
+        /* --- Home/Navigation View --- */
+        #home-view {
+            padding: 20px;
+        }
+        .home-container {
+            text-align: center;
+        }
+        .home-container h1 {
+            color: var(--header-bg);
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+        }
+        .nav-bubbles {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .nav-bubble {
+            background: #ffffff;
+            width: 280px;
+            height: 280px;
+            border-radius: 30px;
+            box-shadow: var(--bubble-shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+        }
+        .nav-bubble:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: var(--bubble-shadow-hover);
+        }
+        .nav-bubble i {
+            font-size: 5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            transition: color 0.3s;
+        }
+        .nav-bubble:hover i {
+            color: var(--header-bg);
+        }
+        .nav-bubble h2 {
+            font-size: 1.5rem;
+            color: var(--text-color);
+            margin: 0;
+        }
+        .logout-btn {
+            background: #fff;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 40px;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        .logout-btn:hover {
+            background: var(--primary-color);
+            color: #fff;
+        }
+        
+        /* --- Schedule Views (Teacher & Student) --- */
+        .schedule-view {
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .app-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: var(--bubble-shadow);
+        }
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(45deg, var(--primary-color), var(--header-bg));
+            color: var(--header-text);
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        .app-header h1 { margin: 0; font-size: 1.8rem; }
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .back-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 10px 15px; border-radius: 10px; cursor: pointer; transition: background 0.3s; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+        .back-btn:hover { background: rgba(255,255,255,0.4); }
+        .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-bottom: 20px; padding: 15px; background-color: var(--secondary-color); border-radius: 15px; }
+        .controls label, .controls select, .controls button { font-size: 1rem; padding: 10px 15px; border-radius: 10px; border: 1px solid var(--border-color); }
+        .controls select { background: #fff; cursor: pointer; }
+        .controls label { border: none; }
+        
+        table { width: 100%; border-collapse: separate; border-spacing: 0 5px; margin-top: 10px; }
+        th { background-color: var(--header-bg); color: var(--header-text); padding: 12px; font-weight: 600; }
+        th:first-child { border-radius: 10px 0 0 10px; }
+        th:last-child { border-radius: 0 10px 10px 0; }
+        td { border: 1px solid var(--border-color); border-width: 1px 0; padding: 12px; text-align: center; background: #fff; }
+        tr:hover td { background-color: var(--hover-color); }
+        td:first-child { border-left: 1px solid var(--border-color); border-radius: 10px 0 0 10px; }
+        td:last-child { border-right: 1px solid var(--border-color); border-radius: 0 10px 10px 0; }
+        tr.day-row td { background-color: var(--primary-color); color: #fff; font-weight: 600; border-radius: 10px; }
+        tr.break-row td { background-color: var(--secondary-color); color: var(--primary-color); font-weight: 600; font-style: italic; border-radius: 10px; }
+        tr.highlight td { background-color: #fffbe6; font-weight: 500; }
+
+        footer { text-align: center; margin-top: 20px; padding: 10px; font-size: 0.9em; color: #aaa; }
+
+        @media (max-width: 768px) {
+            .nav-bubbles { flex-direction: column; align-items: center; }
+            .nav-bubble { width: 250px; height: 250px; }
+            .app-header h1 { font-size: 1.4rem; }
+            .controls { flex-direction: column; }
+            /* Mobile Table Styles */
+            table, thead, tbody, th, td, tr { display: block; }
+            thead { display: none; }
+            tr { margin-bottom: 15px; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 10px var(--shadow-color); border: 1px solid var(--border-color); }
+            tr.day-row, tr.break-row { box-shadow: none; border: none; }
+            td { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; border: none; border-bottom: 1px solid var(--secondary-color); text-align: right; }
+            td:last-child { border-bottom: none; }
+            td:before { content: attr(data-label); font-weight: bold; text-align: left; padding-right: 10px; color: var(--header-bg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Halaman 1: Login Admin -->
+    <div id="login-view" class="view active">
+        <div class="login-container">
+            <h2><i class="fas fa-school"></i> SMA NEGERI 1 DRAMAGA</h2>
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="username" placeholder="Username" required>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" placeholder="Password" required>
+            </div>
+            <button id="login-button">Login</button>
+            <p id="login-error"></p>
+        </div>
+    </div>
+
+    <!-- Halaman Navigasi Utama (Admin) -->
+    <div id="home-view" class="view">
+        <div class="home-container">
+            <h1>Menu Utama</h1>
+            <div class="nav-bubbles">
+                <div class="nav-bubble" onclick="showView('teacher-view')">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <h2>Jadwal Guru</h2>
+                </div>
+                <div class="nav-bubble" onclick="showView('student-view')">
+                    <i class="fas fa-user-graduate"></i>
+                    <h2>Jadwal Siswa</h2>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+
+    <!-- Halaman 2: Jadwal Guru -->
+    <div id="teacher-view" class="view schedule-view">
+        <div class="app-container">
+            <header class="app-header">
+                <h1>Jadwal Guru</h1>
+                <div class="header-buttons">
+                    <button class="back-btn" onclick="showView('home-view')"><i class="fas fa-home"></i> Menu</button>
+                    <button class="back-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </header>
+            <div class="controls">
+                <label for="teacher-select">Pilih Guru:</label>
+                <select id="teacher-select"></select>
+            </div>
+            <table id="teacher-schedule-table">
+                <thead>
+                    <tr><th>Hari</th><th>Waktu</th><th>Kelas</th><th>Mata Pelajaran</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Halaman 3: Jadwal Siswa -->
+    <div id="student-view" class="view schedule-view">
+        <div class="app-container">
+             <header class="app-header">
+                <h1>Jadwal Siswa</h1>
+                <div class="header-buttons">
+                    <button class="back-btn" onclick="showView('home-view')"><i class="fas fa-home"></i> Menu</button>
+                    <button class="back-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </header>
+            <div class="controls">
+                <label for="class-select">Pilih Kelas:</label>
+                <select id="class-select"></select>
+            </div>
+            <table id="student-schedule-table">
+                <thead>
+                     <tr><th>Jam Ke-</th><th>Waktu</th><th>Mata Pelajaran</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer><p>&copy; 2024 Jadwal Kelas SMAN 1 Dramaga</p></footer>
+
+    <script>
+    // --- DATA ---
+    const USERS = { "tiara": "272708" };
+    const teacherData = { "NEN": "Neneng, S.Pd.", "AA": "Ahmad Agus, M.Pd.", "SET": "Setiawan, S.Si.", "ISN": "Isnaini, S.Pd.", "SA": "Siti Aminah, M.Kom.", "BUD": "Budianto, S.Pd.", "SOB": "Sobari, S.Ag.", "WIN": "Windy, S.Pd.", "GIZ": "Giza, S.Psi.", "MA": "Maria, S.Sn.", "TIR": "Tirtayasa, S.E.", "TUT": "Tuti, S.H.", "HEN": "Hendri, S.Pd.", "ERF": "Erfan, S.Sos.", "RIZ": "Rizal, S.Or.", "JUL": "Julia, S.S.", "YUL": "Yulianti, S.Pd.", "KAR": "Kartika, M.Pd.", "FIT": "Fitriani, S.Pd.", "WAH": "Wahyu, Lc.", "YOG": "Yoga, S.Or.", "HER": "Herman, S.Pd." };
+    const scheduleData = {
+        "XI A":{Senin:["Upacara Bendera","B. Indonesia (NEN)","B. Indonesia (NEN)","Matematika (AA)","Matematika (AA)","IPAS (SET)","B. Inggris (ISN)","B. Inggris (ISN)","Informatika (SA)","Informatika (SA)"],Selasa:["B. Sunda (BUD)","B. Sunda (BUD)","Agama (SOB)","Agama (SOB)","Agama (SOB)","Sejarah (WIN)","Sejarah (WIN)","BK (GIZ)","Seni Budaya (MA)","Seni Budaya (MA)"],Rabu:["Ekonomi (TIR)","Ekonomi (TIR)","Ekonomi (TIR)","B. Indonesia (NEN)","B. Indonesia (NEN)","PKN (TUT)","PKN (TUT)","B. Inggris (ISN)","Matematika (AA)","Matematika (AA)"],Kamis:["Geografi (HEN)","Geografi (HEN)","Geografi (HEN)","Sosiologi (ERF)","Sosiologi (ERF)","IPAS (SET)","IPAS (SET)","Penjaskes (RIZ)","Penjaskes (RIZ)","Penjaskes (RIZ)"],Jumat:["B. Jerman (JUL)","B. Jerman (JUL)","Matematika (AA)","B. Indonesia (NEN)","Sejarah (WIN)","Sholat Jumat","Sholat Jumat","Ekonomi (TIR)","Ekonomi (TIR)"]},
+        "XI B":{Senin:["Upacara Bendera","B. Inggris (ISN)","B. Inggris (ISN)","B. Indonesia (YUL)","B. Indonesia (YUL)","Matematika (KAR)","Matematika (KAR)","Informatika (SA)","Informatika (SA)","IPAS (SET)"],Selasa:["B. Sunda (BUD)","B. Sunda (BUD)","Sejarah (WIN)","Sejarah (WIN)","Agama (SOB)","Agama (SOB)","Agama (SOB)","PKN (TUT)","PKN (TUT)","BK (GIZ)"],Rabu:["Ekonomi (TIR)","Ekonomi (TIR)","Ekonomi (TIR)","Geografi (HEN)","Geografi (HEN)","B. Indonesia (YUL)","Matematika (KAR)","Matematika (KAR)","B. Inggris (ISN)","IPAS (SET)"],Kamis:["Penjaskes (RIZ)","Penjaskes (RIZ)","Penjaskes (RIZ)","Seni Budaya (MA)","Seni Budaya (MA)","Sosiologi (ERF)","Sosiologi (ERF)","Geografi (HEN)","Geografi (HEN)","Geografi (HEN)"],Jumat:["B. Jerman (JUL)","B. Jerman (JUL)","Matematika (KAR)","B. Indonesia (YUL)","Sejarah (WIN)","Sholat Jumat","Sholat Jumat","Ekonomi (TIR)","Ekonomi (TIR)"]},
+        "XI C":{Senin:["Upacara Bendera","B. Inggris (YUL)","B. Inggris (YUL)","B. Indonesia (YUL)","B. Indonesia (YUL)","Matematika (FIT)","Matematika (FIT)","Informatika (SA)","Informatika (SA)","IPAS (SET)"],Selasa:["Sejarah (WIN)","Sejarah (WIN)","B. Sunda (BUD)","B. Sunda (BUD)","Agama (SOB)","Agama (SOB)","Agama (SOB)","PKN (TUT)","PKN (TUT)","BK (GIZ)"],Rabu:["Ekonomi (TIR)","Ekonomi (TIR)","Ekonomi (TIR)","Geografi (HEN)","Geografi (HEN)","Geografi (HEN)","B. Indonesia (YUL)","Matematika (FIT)","Matematika (FIT)","IPAS (SET)"],Kamis:["Penjaskes (RIZ)","Penjaskes (RIZ)","Penjaskes (RIZ)","Seni Budaya (MA)","Seni Budaya (MA)","Sosiologi (ERF)","Sosiologi (ERF)","B. Inggris (YUL)","Ekonomi (TIR)","Ekonomi (TIR)"],Jumat:["B. Jerman (JUL)","B. Jerman (JUL)","Matematika (FIT)","B. Indonesia (YUL)","Sejarah (WIN)","Sholat Jumat","Sholat Jumat","Geografi (HEN)","Geografi (HEN)"]},
+        "XI D":{Senin:["Upacara Bendera","Agama (SOB)","Agama (SOB)","Agama (SOB)","Informatika (SA)","Informatika (SA)","B. Inggris (ISN)","B. Inggris (ISN)","B. Sunda (BUD)","B. Sunda (BUD)"],Selasa:["PKN (TUT)","PKN (TUT)","Sejarah (WIN)","Sejarah (WIN)","B. Indonesia (NEN)","B. Indonesia (NEN)","Matematika (FIT)","Matematika (FIT)","Seni Budaya (MA)","Seni Budaya (MA)"],Rabu:["IPAS (SET)","IPAS (SET)","Geografi (HEN)","Geografi (HEN)","Geografi (HEN)","Matematika (FIT)","Matematika (FIT)","B. Indonesia (NEN)","Ekonomi (TIR)","Ekonomi (TIR)"],Kamis:["Sosiologi (ERF)","Sosiologi (ERF)","Ekonomi (TIR)","Ekonomi (TIR)","Ekonomi (TIR)","Penjaskes (RIZ)","Penjaskes (RIZ)","Penjaskes (RIZ)","BK (GIZ)","Sejarah (WIN)"],Jumat:["B. Jerman (JUL)","B. Jerman (JUL)","B. Inggris (ISN)","Matematika (FIT)","B. Indonesia (NEN)","Sholat Jumat","Sholat Jumat","Geografi (HEN)","Geografi (HEN)"]},
+        "XI E":{Senin:["Upacara Bendera","Matematika (KAR)","Matematika (KAR)","Sejarah (WIN)","Sejarah (WIN)","B. Inggris (ISN)","B. Inggris (ISN)","Seni Budaya (MA)","Seni Budaya (MA)","BK (GIZ)"],Selasa:["Penjaskes (RIZ)","Penjaskes (RIZ)","Penjaskes (RIZ)","Informatika (SA)","Informatika (SA)","Agama (SOB)","Agama (SOB)","Agama (SOB)","PKN (TUT)","PKN (TUT)"],Rabu:["B. Indonesia (NEN)","B. Indonesia (NEN)","Matematika (KAR)","Matematika (KAR)","Sosiologi (ERF)","Sosiologi (ERF)","B. Sunda (BUD)","B. Sunda (BUD)","Geografi (HEN)","Geografi (HEN)"],Kamis:["B. Indonesia (NEN)","Ekonomi (TIR)","Ekonomi (TIR)","Ekonomi (TIR)","B. Inggris (ISN)","Sejarah (WIN)","IPAS (SET)","IPAS (SET)","Geografi (HEN)","Geografi (HEN)"],Jumat:["B. Arab (WAH)","B. Arab (WAH)","Matematika (KAR)","B. Indonesia (NEN)","Ekonomi (TIR)","Sholat Jumat","Sholat Jumat","Sosiologi (ERF)","Sosiologi (ERF)"]},
+        "XI F":{Senin:["Upacara Bendera","Penjaskes (YOG)","Penjaskes (YOG)","Penjaskes (YOG)","B. Inggris (HER)","B. Inggris (HER)","B. Indonesia (YUL)","B. Indonesia (YUL)","Matematika (KAR)","Matematika (KAR)"],Selasa:["Agama (SOB)","Agama (SOB)","Agama (SOB)","Seni Budaya (MA)","Seni Budaya (MA)","Informatika (SA)","Informatika (SA)","B. Sunda (BUD)","B. Sunda (BUD)","BK (GIZ)"],Rabu:["Sejarah (WIN)","Sejarah (WIN)","Matematika (KAR)","Matematika (KAR)","B. Indonesia (YUL)","B. Indonesia (YUL)","B. Inggris (HER)","PKN (TUT)","PKN (TUT)","IPAS (SET)"],Kamis:["Sosiologi (ERF)","Sosiologi (ERF)","Ekonomi (TIR)","Ekonomi (TIR)","Ekonomi (TIR)","Geografi (HEN)","Geografi (HEN)","Geografi (HEN)","Sejarah (WIN)","IPAS (SET)"],Jumat:["B. Arab (WAH)","B. Arab (WAH)","Matematika (KAR)","Geografi (HEN)","Ekonomi (TIR)","Sholat Jumat","Sholat Jumat","Sosiologi (ERF)","Sosiologi (ERF)"]},
+        "XI G":{Senin:["Upacara Bendera","PKN (TUT)","PKN (TUT)","IPAS (SET)","IPAS (SET)","B. Indonesia (NEN)","B. Indonesia (NEN)","Sejarah (WIN)","Sejarah (WIN)","B. Sunda (BUD)"],Selasa:["Matematika (FIT)","Matematika (FIT)","B. Inggris (HER)","B. Inggris (HER)","Ekonomi (TIR)","Ekonomi (TIR)","Ekonomi (TIR)","Seni Budaya (MA)","Seni Budaya (MA)","Informatika (SA)"],Rabu:["Penjaskes (YOG)","Penjaskes (YOG)","Penjaskes (YOG)","Agama (SOB)","Agama (SOB)","Agama (SOB)","Matematika (FIT)","Matematika (FIT)","B. Indonesia (NEN)","B. Indonesia (NEN)"],Kamis:["Sosiologi (ERF)","Sosiologi (ERF)","Geografi (HEN)","Geografi (HEN)","Geografi (HEN)","B. Inggris (HER)","BK (GIZ)","Informatika (SA)","Ekonomi (TIR)","Sejarah (WIN)"],Jumat:["B. Arab (WAH)","B. Arab (WAH)","Matematika (FIT)","B. Sunda (BUD)","Geografi (HEN)","Sholat Jumat","Sholat Jumat","Sosiologi (ERF)","Sosiologi (ERF)"]},
+        "XI H":{Senin:["Upacara Bendera","Matematika (FIT)","Matematika (FIT)","B. Indonesia (YUL)","B. Indonesia (YUL)","PKN (TUT)","PKN (TUT)","Informatika (SA)","Informatika (SA)","B. Sunda (BUD)"],Selasa:["Seni Budaya (MA)","Seni Budaya (MA)","Sejarah (WIN)","Sejarah (WIN)","B. Inggris (HER)","B. Inggris (HER)","Agama (SOB)","Agama (SOB)","Agama (SOB)","BK (GIZ)"],Rabu:["B. Indonesia (YUL)","B. Indonesia (YUL)","IPAS (SET)","IPAS (SET)","Geografi (HEN)","Geografi (HEN)","Geografi (HEN)","Matematika (FIT)","Matematika (FIT)","B. Inggris (HER)"],Kamis:["Penjaskes (YOG)","Penjaskes (YOG)","Penjaskes (YOG)","Ekonomi (TIR)","Ekonomi (TIR)","Ekonomi (TIR)","Sosiologi (ERF)","Sosiologi (ERF)","IPAS (SET)","B. Indonesia (YUL)"],Jumat:["B. Arab (WAH)","B. Arab (WAH)","Matematika (FIT)","Sejarah (WIN)","Geografi (HEN)","Sholat Jumat","Sholat Jumat","B. Sunda (BUD)","B. Sunda (BUD)"]}
+    };
+
+    const lessonTimes = [ "07.00-07.45", "07.45-08.30", "08.30-09.15", "09.15-10.00", "10.00-10.45", "10.45-11.30", "11.30-12.15", "12.45-13.30", "13.30-14.15", "14.15-15.00" ];
+    
+    // --- SCRIPT ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // Login event listeners
+        document.getElementById('login-button').addEventListener('click', handleLogin);
+        document.getElementById('password').addEventListener('keypress', (e) => { if (e.key === 'Enter') handleLogin(); });
+
+        initializeApp();
+    });
+
+    function showView(viewId) {
+        document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+    }
+    
+    function logout() {
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+        document.getElementById('login-error').textContent = '';
+        showView('login-view');
+    }
+
+    function handleLogin() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const loginError = document.getElementById('login-error');
+
+        if (USERS[username] && USERS[username] === password) {
+            showView('home-view');
+        } else {
+            loginError.textContent = 'Username atau password admin salah!';
+        }
+    }
+
+    function initializeApp() {
+        populateTeacherSelect();
+        populateClassSelect();
+
+        document.getElementById('teacher-select').addEventListener('change', (e) => displayTeacherSchedule(e.target.value));
+        document.getElementById('class-select').addEventListener('change', (e) => displayStudentSchedule(e.target.value));
+
+        // Initial display
+        displayTeacherSchedule(document.getElementById('teacher-select').value);
+        displayStudentSchedule(document.getElementById('class-select').value);
+    }
+
+    function populateTeacherSelect() {
+        const select = document.getElementById('teacher-select');
+        select.innerHTML = ''; // Clear existing
+        const sortedTeachers = Object.entries(teacherData).sort(([, nameA], [, nameB]) => nameA.localeCompare(nameB));
+        sortedTeachers.forEach(([code, name]) => {
+            const option = document.createElement('option');
+            option.value = code;
+            option.textContent = name;
+            select.appendChild(option);
+        });
+    }
+
+    function populateClassSelect() {
+        const select = document.getElementById('class-select');
+        select.innerHTML = ''; // Clear existing
+        Object.keys(scheduleData).forEach(className => {
+            const option = document.createElement('option');
+            option.value = className;
+            option.textContent = className;
+            select.appendChild(option);
+        });
+    }
+
+    function formatSubject(subject) {
+        const match = subject.match(/\(([^)]+)\)/);
+        if (match) {
+            const code = match[1];
+            return subject.replace(`(${code})`, `(${teacherData[code] || code})`);
+        }
+        return subject;
+    }
+    
+    // --- Display Logic for Student Schedule ---
+    function displayStudentSchedule(className) {
+        const tableBody = document.querySelector("#student-schedule-table tbody");
+        tableBody.innerHTML = "";
+        if (!className) return;
+
+        const days = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
+        
+        days.forEach(day => {
+            // Add day header row
+            tableBody.innerHTML += `<tr class="day-row"><td colspan="3">${day}</td></tr>`;
+            
+            let lessonCounter = 0;
+            let timeIndex = 0;
+            const daySchedule = scheduleData[className][day] || [];
+            
+            // Handle Upacara on Monday
+            if (day === "Senin" && daySchedule[lessonCounter] === "Upacara Bendera") {
+                 tableBody.innerHTML += `
+                    <tr>
+                        <td data-label="Jam Ke-">Upacara</td>
+                        <td data-label="Waktu">${lessonTimes[timeIndex++]}</td>
+                        <td data-label="Mata Pelajaran">Upacara Bendera</td>
+                    </tr>`;
+                lessonCounter++;
+            }
+
+            // Lessons up to first break (4 lessons)
+            for (let i = 0; i < 4 && lessonCounter < daySchedule.length; i++) {
+                 tableBody.innerHTML += `
+                    <tr>
+                        <td data-label="Jam Ke-">${lessonCounter + 1 - (day === "Senin" ? 1 : 0)}</td>
+                        <td data-label="Waktu">${lessonTimes[timeIndex++]}</td>
+                        <td data-label="Mata Pelajaran">${formatSubject(daySchedule[lessonCounter++])}</td>
+                    </tr>`;
+            }
+
+            // First Break
+            tableBody.innerHTML += `<tr class="break-row"><td colspan="3">Istirahat (09.15 - 10.00)</td></tr>`;
+            timeIndex = 4; // Reset time index after break
+
+            // Lessons until second break
+            const lessonsUntilBreak2 = day === "Jumat" ? 1 : 3;
+             for (let i = 0; i < lessonsUntilBreak2 && lessonCounter < daySchedule.length; i++) {
+                 tableBody.innerHTML += `
+                    <tr>
+                        <td data-label="Jam Ke-">${lessonCounter + 1 - (day === "Senin" ? 1 : 0)}</td>
+                        <td data-label="Waktu">${lessonTimes[timeIndex++]}</td>
+                        <td data-label="Mata Pelajaran">${formatSubject(daySchedule[lessonCounter++])}</td>
+                    </tr>`;
+            }
+            
+            // Second Break
+            tableBody.innerHTML += `<tr class="break-row"><td colspan="3">Istirahat & Sholat (11.30 - 12.45)</td></tr>`;
+            timeIndex = 7; // Reset time index after long break
+            
+            // Remaining lessons
+            while(lessonCounter < daySchedule.length) {
+                const subject = daySchedule[lessonCounter];
+                if (subject.toLowerCase().includes("sholat")) {
+                    lessonCounter++;
+                    continue;
+                }
+                 tableBody.innerHTML += `
+                    <tr>
+                        <td data-label="Jam Ke-">${lessonCounter + 1 - (day === "Senin" ? 1 : 0)}</td>
+                        <td data-label="Waktu">${lessonTimes[timeIndex++]}</td>
+                        <td data-label="Mata Pelajaran">${formatSubject(subject)}</td>
+                    </tr>`;
+                lessonCounter++;
+            }
+        });
+    }
+
+    // --- Display Logic for Teacher Schedule ---
+    function displayTeacherSchedule(teacherCode) {
+        const tableBody = document.querySelector("#teacher-schedule-table tbody");
+        tableBody.innerHTML = "";
+        if (!teacherCode) return;
+
+        const days = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
+        let hasSchedule = false;
+
+        days.forEach(day => {
+            const dailySchedule = [];
+            Object.keys(scheduleData).forEach(className => {
+                const daySchedule = scheduleData[className][day] || [];
+                daySchedule.forEach((subject, index) => {
+                    if (subject.includes(`(${teacherCode})`)) {
+                        dailySchedule.push({
+                            time: lessonTimes[index],
+                            className: className,
+                            subject: subject.split(' (')[0]
+                        });
+                        hasSchedule = true;
+                    }
+                });
+            });
+
+            if (dailySchedule.length > 0) {
+                tableBody.innerHTML += `<tr class="day-row"><td colspan="4">${day}</td></tr>`;
+                dailySchedule.sort((a,b) => a.time.localeCompare(b.time)); // Sort by time
+                dailySchedule.forEach(entry => {
+                    tableBody.innerHTML += `
+                        <tr>
+                            <td data-label="Hari">${day}</td>
+                            <td data-label="Waktu">${entry.time}</td>
+                            <td data-label="Kelas">${entry.className}</td>
+                            <td data-label="Mata Pelajaran">${entry.subject}</td>
+                        </tr>`;
+                });
+            }
+        });
+
+        if (!hasSchedule) {
+            tableBody.innerHTML = `<tr><td colspan="4">Tidak ada jadwal mengajar untuk guru yang dipilih.</td></tr>`;
+        }
+    }
+    </script>
+</body>
+</html>
+
